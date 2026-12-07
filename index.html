@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyGames · Farmacologia Acessível</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Fontes Inter e Atkinson Hyperlegible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       VARIÁVEIS DE DESIGN E ACESSIBILIDADE COGNITIVA (WCAG 2.2 / DUA)
+       ===================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-card: #e2e8f0;
+      --primary-blue: #1d4ed8;
+      --primary-blue-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      --letter-spacing: normal;
+      --line-height: 1.5;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      letter-spacing: var(--letter-spacing);
+      line-height: var(--line-height);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sg-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      color: var(--text-main);
+    }
+
+    .sg-muted {
+      color: var(--text-muted);
+    }
+
+    .sg-icon-box {
+      background-color: var(--accent-soft);
+      color: var(--primary-blue);
+    }
+
+    /* Foco visível robusto para navegação por teclado (WCAG 2.4.7 / 2.4.11) */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #1d4ed8 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* 1. MODO ALTO CONTRASTE (Fundo #000000, Texto e Bordas #FFFF00) */
+    body.a11y-high-contrast,
+    body.a11y-high-contrast * {
+      background-color: #000000 !important;
+      color: #ffff00 !important;
+      border-color: #ffff00 !important;
+      box-shadow: none !important;
+    }
+    body.a11y-high-contrast .btn-primary {
+      background-color: #ffff00 !important;
+      color: #000000 !important;
+      font-weight: 800 !important;
+    }
+    body.a11y-high-contrast .btn-primary * {
+      background-color: #ffff00 !important;
+      color: #000000 !important;
+    }
+    body.a11y-high-contrast button:focus-visible,
+    body.a11y-high-contrast input:focus-visible,
+    body.a11y-high-contrast select:focus-visible {
+      outline: 3px solid #ffffff !important;
+      outline-offset: 2px !important;
+    }
+
+    /* 2. FONTE +20% */
+    html.a11y-large-font {
+      font-size: 120%;
+    }
+
+    /* 3. MODO DISLEXIA */
+    body.a11y-dyslexia,
+    body.a11y-dyslexia * {
+      font-family: Verdana, Arial, 'Atkinson Hyperlegible', sans-serif !important;
+      letter-spacing: 0.08em !important;
+      line-height: 1.8 !important;
+    }
+
+    /* 4. OCULTAR TEMPO (Oculta visualmente, mas JS continua medindo em segundo plano) */
+    body.a11y-hide-timer .sg-visual-timer {
+      display: none !important;
+    }
+
+    /* 5. REDUZIR ANIMAÇÕES */
+    body.a11y-reduce-motion *,
+    body.a11y-reduce-motion *::before,
+    body.a11y-reduce-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Animação suave para cartas de memória */
+    .memory-card {
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .memory-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Região aria-live para leitores de tela (WCAG 4.1.3) -->
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =====================================================================
+       1. CABEÇALHO PRINCIPAL (HEADER)
+       ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Lado Esquerdo: Ícone Azul + StudyGames + Subtítulo -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-[#1d4ed8] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+            <path d="m8.5 8.5 7 7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight text-[#0f172a]">StudyGames</h1>
+          <p class="text-xs sm:text-sm sg-muted">Farmacologia · Medicina e Enfermagem</p>
+        </div>
+      </div>
+
+      <!-- Lado Direito: Status Servidor, Acessibilidade, Aluno|Professor e Perfil -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+
+        <!-- Pílula de Status do Backend Flask -->
+        <div id="server-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800" title="Status de conexão com o servidor Flask">
+          <span id="server-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="server-status-text">Verificando...</span>
+        </div>
+
+        <!-- Botão Pílula Acessibilidade -->
+        <button
+          id="btn-toggle-a11y-bar"
+          type="button"
+          aria-expanded="false"
+          aria-controls="a11y-toolbar"
+          onclick="toggleA11yToolbar()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer">
+          <i data-lucide="accessibility" class="w-4 h-4 text-[#1d4ed8]"></i>
+          <span>Acessibilidade</span>
+        </button>
+
+        <!-- Seletor Segmentado Aluno | Professor -->
+        <nav aria-label="Alternar perfil de visualização" class="inline-flex items-center bg-slate-100 p-1 rounded-full border border-slate-200">
+          <button
+            id="tab-role-aluno"
+            type="button"
+            aria-pressed="true"
+            onclick="switchRole('aluno')"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer">
+            Aluno
+          </button>
+          <button
+            id="tab-role-professor"
+            type="button"
+            aria-pressed="false"
+            onclick="switchRole('professor')"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Professor
+          </button>
+        </nav>
+
+        <!-- Botão Circular de Perfil com ID Anônimo -->
+        <button
+          id="btn-participant-profile"
+          type="button"
+          onclick="openParticipantModal()"
+          aria-label="Alterar código anônimo do participante"
+          title="Clique para alterar seu Código de Participante"
+          class="relative w-10 h-10 rounded-full border-2 border-[#1d4ed8] bg-blue-50 text-[#1d4ed8] font-extrabold text-xs flex items-center justify-center hover:bg-blue-100 transition cursor-pointer shrink-0">
+          <span id="header-participant-code">--</span>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" aria-hidden="true"></span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         BARRA RETRÁTIL DE ACESSIBILIDADE COGNITIVA (WCAG 2.2 / DUA)
+         =================================================================== -->
+    <div id="a11y-toolbar" role="region" aria-label="Controles de Acessibilidade Cognitiva" class="hidden border-t border-slate-200 bg-slate-50/90">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#1d4ed8]"></i>
+          <span>Ajustes Cognitivos e Visuais:</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="a11y-btn-contrast" aria-pressed="false" onclick="toggleA11yOption('highContrast')" class="a11y-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            <i data-lucide="contrast" class="w-4 h-4"></i>
+            <span>Alto Contraste</span>
+          </button>
+
+          <button type="button" id="a11y-btn-font" aria-pressed="false" onclick="toggleA11yOption('largeFont')" class="a11y-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            <i data-lucide="type" class="w-4 h-4"></i>
+            <span>Fonte +20%</span>
+          </button>
+
+          <button type="button" id="a11y-btn-dyslexia" aria-pressed="false" onclick="toggleA11yOption('dyslexia')" class="a11y-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            <i data-lucide="align-left" class="w-4 h-4"></i>
+            <span>Modo Dislexia</span>
+          </button>
+
+          <button type="button" id="a11y-btn-timer" aria-pressed="false" onclick="toggleA11yOption('hideTimer')" class="a11y-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            <i data-lucide="timer-off" class="w-4 h-4"></i>
+            <span>Ocultar Tempo</span>
+          </button>
+
+          <button type="button" id="a11y-btn-motion" aria-pressed="false" onclick="toggleA11yOption('reduceMotion')" class="a11y-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            <i data-lucide="pause-circle" class="w-4 h-4"></i>
+            <span>Reduzir Animações</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTEÚDO PRINCIPAL (MAIN)
+       ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-8">
+
+    <!-- ===================================================================
+         VISÃO DO ALUNO (3 CAMADAS HIERÁRQUICAS / SCAFFOLDING)
+         =================================================================== -->
+    <div id="view-aluno" class="space-y-8">
+
+      <!-- CAMADA 1: BANNER + GRID 2x2 DAS MODALIDADES -->
+      <section id="student-layer-1" aria-labelledby="welcome-heading" class="space-y-7">
+        <!-- Banner Azul de Boas-Vindas -->
+        <div class="rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#1e40af] text-white p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+              <h2 id="welcome-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight">StudyGames — Farmacologia</h2>
+              <p class="text-sm sm:text-base text-blue-100">
+                Escolha uma modalidade abaixo para praticar no seu ritmo. Você pode ativar recursos de acessibilidade no topo a qualquer momento.
+              </p>
+            </div>
+            <div class="flex items-center gap-4 bg-white/15 px-5 py-3 rounded-2xl">
+              <div class="text-center">
+                <span class="block text-[11px] uppercase tracking-wider text-blue-100 font-semibold">XP Total</span>
+                <span id="student-xp-value" class="text-2xl font-extrabold">0</span>
+              </div>
+              <div class="w-px h-8 bg-white/25" aria-hidden="true"></div>
+              <div class="text-center">
+                <span class="block text-[11px] uppercase tracking-wider text-blue-100 font-semibold">Concluídas</span>
+                <span id="student-completed-value" class="text-2xl font-extrabold">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 2x2 de Modalidades -->
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold mb-4">Escolha uma Modalidade de Jogo</h3>
+          <div id="modalities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CAMADA 2: EXPLORADOR DE NÍVEIS (BÁSICO / INTERMEDIÁRIO / AVANÇADO + BUSCA) -->
+      <section id="student-layer-2" class="hidden space-y-6" aria-labelledby="explorer-heading">
+        <div class="sg-card p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+            <div class="flex items-center gap-3.5">
+              <div id="explorer-icon" class="w-12 h-12 rounded-xl sg-icon-box flex items-center justify-center shrink-0"></div>
+              <div>
+                <span id="explorer-badge" class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">Modalidade 01</span>
+                <h2 id="explorer-heading" class="text-xl sm:text-2xl font-extrabold">Jogo da Memória</h2>
+                <p id="explorer-subtitle" class="text-sm sg-muted">Classes e Fármacos</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="backToModalities()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold cursor-pointer">
+              <span>← Voltar para todos os jogos</span>
+            </button>
+          </div>
+
+          <!-- Abas de Nível + Busca Instantânea -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div role="tablist" aria-label="Níveis de complexidade" class="inline-flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+              <button type="button" role="tab" id="lvl-tab-Básico" onclick="selectStudentLevel('Básico')" class="px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+                🟢 Básico
+              </button>
+              <button type="button" role="tab" id="lvl-tab-Intermediário" onclick="selectStudentLevel('Intermediário')" class="px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+                🟡 Intermediário
+              </button>
+              <button type="button" role="tab" id="lvl-tab-Avançado" onclick="selectStudentLevel('Avançado')" class="px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+                🔴 Avançado
+              </button>
+            </div>
+
+            <div class="relative w-full sm:w-80">
+              <i data-lucide="search" class="w-4 h-4 sg-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                type="search"
+                id="student-search-input"
+                oninput="renderLevelActivities()"
+                placeholder="Pesquisar atividade ou termo neste nível..."
+                aria-label="Pesquisar atividade ou termo neste nível"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+          </div>
+
+          <!-- Cards de Atividades do Nível -->
+          <div id="level-activities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CAMADA 3: ÁREA DE JOGO INTERATIVO COM TELEMETRIA GRANULAR -->
+      <section id="student-layer-3" class="hidden space-y-6" aria-labelledby="active-game-title">
+        <div class="sg-card overflow-hidden">
+          <!-- Cabeçalho do Jogo -->
+          <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50/70">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="active-game-modality" class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">Jogo da Memória</span>
+                <span class="text-slate-300">·</span>
+                <span id="active-game-level" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1d4ed8] border border-blue-200">Básico</span>
+              </div>
+              <h2 id="active-game-title" class="text-lg sm:text-xl font-extrabold">Título da Atividade</h2>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <!-- Cronômetro Visual (oculto quando 'Ocultar Tempo' está ativo) -->
+              <div class="sg-visual-timer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700" aria-label="Tempo decorrido">
+                <i data-lucide="clock" class="w-4 h-4 text-[#1d4ed8]"></i>
+                <span id="game-timer-display">00:00</span>
+              </div>
+
+              <button
+                type="button"
+                onclick="exitActiveGame()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-sm font-semibold cursor-pointer">
+                <span>Sair do Jogo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Corpo Interativo do Jogo -->
+          <div id="active-game-body" class="p-6 sm:p-8 space-y-6">
+            <!-- Injetado dinamicamente conforme a modalidade -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         VISÃO DO PROFESSOR (CURADORIA + TELEMETRIA TCC)
+         =================================================================== -->
+    <div id="view-professor" class="hidden space-y-6">
+      <div class="sg-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1d4ed8] bg-blue-50 px-2.5 py-1 rounded-md mb-2">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Painel Docente & Pesquisa TCC
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Gestão de Farmacologia e Telemetria</h2>
+            <p class="text-sm sg-muted mt-0.5">Gerencie as atividades por nível ou acompanhe os dados de coleta em tempo real.</p>
+          </div>
+
+          <!-- Sub-abas da Visão Professor -->
+          <div role="tablist" aria-label="Seções do painel docente" class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" id="prof-subtab-banco" onclick="switchTeacherTab('banco')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer">
+              Banco de Atividades
+            </button>
+            <button type="button" id="prof-subtab-telemetria" onclick="switchTeacherTab('telemetria')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Telemetria & Dados (<span id="prof-telemetry-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 1: BANCO DE ATIVIDADES (CURADORIA HIERÁRQUICA) -->
+        <div id="teacher-tab-banco" class="space-y-8">
+          <!-- Formulário para Adicionar Nova Atividade/Item -->
+          <form id="teacher-add-form" class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-4">
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-[#1d4ed8]"></i>
+              Adicionar Novo Item de Farmacologia
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label for="add-modality" class="block text-xs font-bold mb-1">Modalidade</label>
+                <select id="add-modality" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                  <option value="memory">01 · Jogo da Memória</option>
+                  <option value="crossword">02 · Palavras Cruzadas</option>
+                  <option value="flashcards">03 · Flashcards</option>
+                  <option value="quiz">04 · Quizzes</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="add-level" class="block text-xs font-bold mb-1">Nível de Complexidade</label>
+                <select id="add-level" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                  <option value="Básico">Básico</option>
+                  <option value="Intermediário">Intermediário</option>
+                  <option value="Avançado">Avançado</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="add-title" class="block text-xs font-bold mb-1">Título da Atividade</label>
+                <input type="text" id="add-title" required placeholder="Ex.: Analgésicos e AINEs" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label for="add-prompt" class="block text-xs font-bold mb-1">Termo / Dica / Pergunta</label>
+                <input type="text" id="add-prompt" required placeholder="Ex.: IBUPROFENO" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label for="add-answer" class="block text-xs font-bold mb-1">Resposta Correta / Par Associado</label>
+                <input type="text" id="add-answer" required placeholder="Ex.: Inibidor não seletivo da COX" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label for="add-feedback" class="block text-xs font-bold mb-1">Feedback Pedagógico</label>
+                <input type="text" id="add-feedback" required placeholder="Ex.: Reduz síntese de prostaglandinas." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span id="teacher-form-msg" class="text-xs font-semibold text-emerald-700 hidden"></span>
+              <button type="submit" class="btn-primary ml-auto px-5 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-semibold cursor-pointer">
+                Salvar Atividade
+              </button>
+            </div>
+          </form>
+
+          <!-- Seletor Hierárquico do Banco -->
+          <div class="space-y-4">
+            <h3 class="text-base font-bold">Curadoria do Banco Ativo</h3>
+
+            <div id="teacher-modality-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Renderizado via JS -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button type="button" id="t-lvl-Básico" onclick="selectTeacherLevel('Básico')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">🟢 Básico</button>
+                <button type="button" id="t-lvl-Intermediário" onclick="selectTeacherLevel('Intermediário')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">🟡 Intermediário</button>
+                <button type="button" id="t-lvl-Avançado" onclick="selectTeacherLevel('Avançado')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">🔴 Avançado</button>
+              </div>
+
+              <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 sg-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="search" id="teacher-search-input" oninput="renderTeacherBankList()" placeholder="Pesquisar no banco..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+            </div>
+
+            <div id="teacher-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 2: TELEMETRIA & DADOS (COLETA TCC) -->
+        <div id="teacher-tab-telemetria" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Eventos de Telemetria Registrados</h3>
+              <p class="text-xs sg-muted">
+                Pendentes na fila offline: <strong id="offline-queue-count">0</strong>
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="syncOfflineQueue()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-[#1d4ed8]"></i>
+                <span>Sincronizar pendentes</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="exportTelemetryCSV()"
+                class="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Exportar CSV Local (.csv)</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="sync-status-msg" class="hidden p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200"></div>
+
+          <!-- Tabela Responsiva de Telemetria -->
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-bold">Hora</th>
+                  <th class="p-3 font-bold">Partic.</th>
+                  <th class="p-3 font-bold">Evento</th>
+                  <th class="p-3 font-bold">Jogo / Nível</th>
+                  <th class="p-3 font-bold">Item</th>
+                  <th class="p-3 font-bold">Acertou</th>
+                  <th class="p-3 font-bold">Erros</th>
+                  <th class="p-3 font-bold">Tempo (s)</th>
+                  <th class="p-3 font-bold">Acessibilidade</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-table-body" class="divide-y divide-slate-200 bg-white">
+                <!-- Preenchido via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       RODAPÉ DISCRETO
+       ===================================================================== -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sg-muted">
+    <span>StudyGames · Plataforma Educacional Inclusiva (TCC Sistemas de Informação)</span>
+    <span>Diretrizes WCAG 2.2 · Desenho Universal para Aprendizagem (DUA)</span>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL DE IDENTIFICAÇÃO ANÔNIMA DO PARTICIPANTE (GATE INICIAL)
+       ===================================================================== -->
+  <div id="participant-modal" role="dialog" aria-modal="true" aria-labelledby="participant-modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sg-card max-w-md w-full p-6 sm:p-7 space-y-5 shadow-xl">
+      <div class="space-y-1.5">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#1d4ed8] bg-blue-50 px-2.5 py-1 rounded-md">
+          Identificação Anônima (Pesquisa)
+        </span>
+        <h2 id="participant-modal-title" class="text-xl font-extrabold">Informe seu Código de Participante</h2>
+        <p class="text-sm sg-muted">
+          Para preservar seu anonimato na pesquisa (SUS / NASA-TLX), não use seu nome completo. Digite o código fornecido em sala (ex.: <strong>P01</strong>, <strong>P02</strong> ou <strong>G1-05</strong>).
+        </p>
+      </div>
+
+      <form id="participant-form" class="space-y-4">
+        <div>
+          <label for="participant-code-input" class="block text-sm font-bold mb-1.5">Código do Participante</label>
+          <input
+            type="text"
+            id="participant-code-input"
+            required
+            maxlength="16"
+            placeholder="Ex.: P01"
+            autocomplete="off"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold uppercase tracking-wider" />
+        </div>
+
+        <button type="submit" class="btn-primary w-full py-3 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-bold cursor-pointer">
+          Confirmar e Iniciar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: CONFIGURAÇÃO DE API, BANCO DE DADOS, JOGOS E TELEMETRIA
+       ===================================================================== -->
+  <script>
+    // =====================================================================
+    // 1. CONTRATO DE INTEGRAÇÃO COM O BACKEND PYTHON FLASK (servidor.py)
+    // =====================================================================
+    const API_CONFIG = {
+      BASE_URL: '', // Vazio usa a mesma origem do Flask (http://localhost:5000)
+      ENDPOINTS: {
+        STATUS: '/api/status',
+        TELEMETRIA: '/api/telemetria',
+        ATIVIDADES: '/api/atividades'
+      }
+    };
+
+    const STORAGE_KEYS = {
+      PARTICIPANT: 'studygames_participant_id',
+      QUEUE: 'studygames_queue',
+      LOGS: 'studygames_session_logs'
+    };
+
+    // =====================================================================
+    // 2. ESTADO GLOBAL DA APLICAÇÃO
+    // =====================================================================
+    const state = {
+      participantId: sessionStorage.getItem(STORAGE_KEYS.PARTICIPANT) || '',
+      serverOnline: false,
+      role: 'aluno',
+      teacherTab: 'banco',
+      xp: 0,
+      completedActivities: new Set(),
+
+      // Navegação Aluno
+      selectedModality: null,
+      selectedLevel: 'Básico',
+
+      // Navegação Professor
+      teacherModality: 'memory',
+      teacherLevel: 'Básico',
+
+      // Flags de Acessibilidade Cognitiva
+      a11y: {
+        highContrast: false,
+        largeFont: false,
+        dyslexia: false,
+        hideTimer: false,
+        reduceMotion: false
+      },
+
+      // Controle do Jogo Ativo e Cronômetro Silencioso
+      activeGame: {
+        modality: null,
+        level: null,
+        activity: null,
+        startTimeMs: 0,
+        itemStartTimeMs: 0,
+        timerInterval: null,
+        errorsTotal: 0,
+        correctTotal: 0
+      },
+
+      // Logs da sessão para visualização na aba Professor
+      sessionLogs: JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]')
+    };
+
+    // Metadados das 4 Modalidades
+    const MODALITIES = [
+      {
+        key: 'memory',
+        num: '01',
+        title: 'Jogo da Memória',
+        subtitle: 'Classes e Fármacos',
+        description: 'Forme pares entre fármacos, órgãos e ações farmacológicas sem pressão de tempo.',
+        icon: 'brain'
+      },
+      {
+        key: 'crossword',
+        num: '02',
+        title: 'Palavras Cruzadas',
+        subtitle: 'Terminologia e Conceitos',
+        description: 'Complete termos essenciais da farmacocinética e farmacodinâmica com dicas diretas.',
+        icon: 'grid-3x3'
+      },
+      {
+        key: 'flashcards',
+        num: '03',
+        title: 'Flashcards',
+        subtitle: 'Mecanismos de Ação',
+        description: 'Revise frente e verso os mecanismos moleculares e autoavalie seu domínio.',
+        icon: 'layers'
+      },
+      {
+        key: 'quiz',
+        num: '04',
+        title: 'Quizzes',
+        subtitle: 'Casos Clínicos',
+        description: 'Analise situações clínicas reais e escolha a conduta farmacológica mais segura.',
+        icon: 'stethoscope'
+      }
+    ];
+
+    // =====================================================================
+    // 3. BANCO DE ATIVIDADES REALISTAS DE FARMACOLOGIA (TODOS OS NÍVEIS)
+    // =====================================================================
+    const activitiesBank = {
+      memory: [
+        {
+          id: 'mem_bas_1',
+          level: 'Básico',
+          title: 'Absorção e Vias de Administração',
+          pairs: [
+            { id: 'p1', term: 'VIA INTRAVENOSA', match: 'BIODISPONIBILIDADE DE 100%', feedback: 'Na via IV, o fármaco entra diretamente na circulação sistêmica.' },
+            { id: 'p2', term: 'VIA SUBLINGUAL', match: 'EVITA PRIMEIRA PASSAGEM', feedback: 'A drenagem venosa sublingual vai direto para a veia cava superior.' },
+            { id: 'p3', term: 'VIA ORAL', match: 'ABSORÇÃO GASTROINTESTINAL', feedback: 'É a via mais comum, segura e econômica para uso ambulatorial.' }
+          ]
+        },
+        {
+          id: 'mem_int_1',
+          level: 'Intermediário',
+          title: 'Analgésicos, AINEs e Alvos',
+          pairs: [
+            { id: 'p4', term: 'IBUPROFENO', match: 'INIBIDOR NÃO SELETIVO COX', feedback: 'AINE clássico que reduz prostaglandinas inflamatórias.' },
+            { id: 'p5', term: 'CELECOXIBE', match: 'INIBIDOR SELETIVO COX-2', feedback: 'Menor risco de lesão gástrica em comparação aos AINEs tradicionais.' },
+            { id: 'p6', term: 'MORFINA', match: 'AGONISTA RECEPTOR MU', feedback: 'Analgésico opioide potente para dor intensa.' }
+          ]
+        },
+        {
+          id: 'mem_ava_1',
+          level: 'Avançado',
+          title: 'Antibióticos e Mecanismos',
+          pairs: [
+            { id: 'p7', term: 'AMOXICILINA', match: 'INIBE PAREDE CELULAR', feedback: 'Betalactâmico bactericida que atua nas PBPs.' },
+            { id: 'p8', term: 'AZITROMICINA', match: 'SUBUNIDADE RIBOSSOMAL 50S', feedback: 'Macrolídeo que inibe a síntese proteica bacteriana.' },
+            { id: 'p9', term: 'CIPROFLOXACINO', match: 'INIBE DNA GIRASE', feedback: 'Fluoroquinolona que bloqueia a replicação do DNA bacteriano.' }
+          ]
+        }
+      ],
+      crossword: [
+        {
+          id: 'cw_bas_1',
+          level: 'Básico',
+          title: 'Fundamentos de Farmacocinética',
+          clues: [
+            { id: 'c1', answer: 'ABSORCAO', clue: 'Passagem do fármaco do local de administração para a corrente sanguínea (sem acento).', feedback: 'Correto! A absorção depende da via, pH e lipossolubilidade.' },
+            { id: 'c2', answer: 'FIGADO', clue: 'Principal órgão responsável pela biotransformação dos fármacos (sem acento).', feedback: 'Muito bem! O sistema enzimático hepático metaboliza a maioria dos fármacos.' },
+            { id: 'c3', answer: 'RINS', clue: 'Principais órgãos responsáveis pela excreção de metabólitos hidrossolúveis.', feedback: 'Excelente! A filtração glomerular é a via principal de eliminação.' }
+          ]
+        },
+        {
+          id: 'cw_int_1',
+          level: 'Intermediário',
+          title: 'Farmacodinâmica e Receptores',
+          clues: [
+            { id: 'c4', answer: 'AGONISTA', clue: 'Fármaco que possui afinidade pelo receptor e ativa uma resposta biológica.', feedback: 'Correto! O agonista imita o ligante endógeno.' },
+            { id: 'c5', answer: 'ANTAGONISTA', clue: 'Fármaco que se liga ao receptor bloqueando a ação de um agonista.', feedback: 'Perfeito! Antagonistas competitivos deslocam a curva dose-resposta.' }
+          ]
+        },
+        {
+          id: 'cw_ava_1',
+          level: 'Avançado',
+          title: 'Parâmetros Clínicos e Toxicologia',
+          clues: [
+            { id: 'c6', answer: 'TAQUIFILAXIA', clue: 'Diminuição rápida da resposta farmacológica após doses sucessivas em curto intervalo.', feedback: 'Excelente! Ocorre por dessensibilização aguda de receptores.' },
+            { id: 'c7', answer: 'PRODROGA', clue: 'Substância administrada em forma inativa que precisa ser metabolizada para agir.', feedback: 'Correto! Exemplo clássico: enalapril convertido em enalaprilato.' }
+          ]
+        }
+      ],
+      flashcards: [
+        {
+          id: 'fc_bas_1',
+          level: 'Básico',
+          title: 'Conceitos Essenciais de Vias e Meia-Vida',
+          cards: [
+            { id: 'f1', front: 'O que é Meia-Vida Plasmática (t1/2)?', back: 'É o tempo necessário para que a concentração plasmática de um fármaco seja reduzida pela metade.' },
+            { id: 'f2', front: 'O que é Efeito de Primeira Passagem?', back: 'Metabolização pré-sistêmica no fígado antes de o fármaco administrado por via oral atingir a circulação geral.' }
+          ]
+        },
+        {
+          id: 'fc_int_1',
+          level: 'Intermediário',
+          title: 'Receptores Adrenérgicos (SNA)',
+          cards: [
+            { id: 'f3', front: 'Ação dos Agonistas Beta-2 (ex.: Salbutamol)', back: 'Promovem relaxamento da musculatura lisa brônquica (broncodilatação), sendo primeira escolha na crise asmática.' },
+            { id: 'f4', front: 'Ação dos Betabloqueadores (ex.: Propranolol)', back: 'Antagonizam receptores beta-adrenérgicos, reduzindo frequência cardíaca e força de contração.' }
+          ]
+        },
+        {
+          id: 'fc_ava_1',
+          level: 'Avançado',
+          title: 'Farmacologia Cardiovascular Aplicada',
+          cards: [
+            { id: 'f5', front: 'Mecanismo de Ação da Digoxina', back: 'Inibe a bomba Na+/K+ ATPase no miócito, elevando o cálcio intracelular e gerando efeito inotrópico positivo.' },
+            { id: 'f6', front: 'Mecanismo da Varfarina', back: 'Inibe a enzima vitamina K epóxido redutase, reduzindo a síntese hepática dos fatores II, VII, IX e X.' }
+          ]
+        }
+      ],
+      quiz: [
+        {
+          id: 'qz_bas_1',
+          level: 'Básico',
+          title: 'Segurança na Administração e Vias',
+          questions: [
+            {
+              id: 'q1',
+              prompt: 'Qual via de administração garante início de ação imediato e biodisponibilidade de 100% em emergências?',
+              options: ['Via Oral', 'Via Intravenosa', 'Via Subcutânea', 'Via Transdérmica'],
+              correctIndex: 1,
+              feedback: 'Correto! A via intravenosa evita barreiras de absorção e o efeito de primeira passagem.'
+            },
+            {
+              id: 'q2',
+              prompt: 'Em um paciente com insuficiência renal grave, qual etapa da farmacocinética está mais comprometida?',
+              options: ['Absorção gástrica', 'Excreção de metabólitos', 'Ligação a proteínas', 'Deglutição'],
+              correctIndex: 1,
+              feedback: 'Muito bem! A redução da taxa de filtração glomerular exige ajuste de dose para evitar acúmulo.'
+            }
+          ]
+        },
+        {
+          id: 'qz_int_1',
+          level: 'Intermediário',
+          title: 'Casos Clínicos: Analgesia e Infecções',
+          questions: [
+            {
+              id: 'q3',
+              prompt: 'Paciente com histórico de úlcera gástrica precisa de anti-inflamatório. Qual cuidado farmacológico é mais adequado?',
+              options: [
+                'Prescrever dose dobrada de AAS em jejum.',
+                'Evitar AINEs não seletivos ou associar gastroproteção (IBP).',
+                'Substituir por antibiótico betalactâmico.'
+              ],
+              correctIndex: 1,
+              feedback: 'Correto! A inibição da COX-1 reduz prostaglandinas protetoras da mucosa gástrica.'
+            }
+          ]
+        },
+        {
+          id: 'qz_ava_1',
+          level: 'Avançado',
+          title: 'Casos Clínicos: Interações e Anticoagulação',
+          questions: [
+            {
+              id: 'q4',
+              prompt: 'Paciente em uso de varfarina inicia rifampicina (forte indutor enzimático). O que tende a ocorrer com o efeito anticoagulante?',
+              options: [
+                'Aumento do risco de hemorragia por acúmulo de varfarina.',
+                'Redução do efeito da varfarina devido à aceleração do seu metabolismo hepático.',
+                'Nenhuma alteração na concentração plasmática.'
+              ],
+              correctIndex: 1,
+              feedback: 'Excelente! Indutores enzimáticos aumentam a depuração hepática, podendo exigir ajuste de dose.'
+            }
+          ]
+        }
+      ]
+    };
+
+    // =====================================================================
+    // 4. TELEMETRIA & COMUNICAÇÃO COM O BACKEND FLASK
+    // =====================================================================
+    function getA11yFlagsPayload() {
+      return {
+        alto_contraste: state.a11y.highContrast ? 'Ativo' : 'Inativo',
+        fonte_ampliada: state.a11y.largeFont ? 'Ativo' : 'Inativo',
+        modo_dislexia: state.a11y.dyslexia ? 'Ativo' : 'Inativo',
+        tempo_oculto: state.a11y.hideTimer ? 'Ativo' : 'Inativo'
+      };
+    }
+
+    async function checkServerStatus() {
+      const pill = document.getElementById('server-status-pill');
+      const dot = document.getElementById('server-status-dot');
+      const text = document.getElementById('server-status-text');
+      try {
+        const res = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.STATUS}`, { method: 'GET' });
+        if (res.ok) {
+          state.serverOnline = true;
+          pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          text.textContent = 'Servidor Conectado';
+          return;
+        }
+      } catch (e) {
+        // Offline / rodando arquivo local sem Flask
+      }
+      state.serverOnline = false;
+      pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800';
+      dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      text.textContent = 'Modo Local / Offline';
+    }
+
+    async function enviarTelemetria(dados) {
+      const payload = {
+        participante: state.participantId || 'Anonimo',
+        tipo_evento: dados.tipo_evento || 'resposta_item',
+        jogo: dados.jogo || '',
+        nivel: dados.nivel || '',
+        item: dados.item || '',
+        acertou: dados.acertou !== undefined ? dados.acertou : '',
+        erros: dados.erros || 0,
+        tempo_segundos: Number((dados.tempo_segundos || 0).toFixed(2)),
+        ...getA11yFlagsPayload()
+      };
+
+      // Registra no log local da sessão para visualização imediata na aba Professor
+      const logEntry = {
+        ...payload,
+        hora: new Date().toLocaleTimeString('pt-BR')
+      };
+      state.sessionLogs.unshift(logEntry);
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.sessionLogs.slice(0, 500)));
+      updateTeacherTelemetryUI();
+
+      // Tenta enviar ao backend Flask
+      try {
+        const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TELEMETRIA}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+      } catch (err) {
+        // Salva na fila offline para não perder nenhum dado de pesquisa
+        const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+        queue.push(payload);
+        localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
+        updateTeacherTelemetryUI();
+      }
+    }
+
+    async function syncOfflineQueue() {
+      const msg = document.getElementById('sync-status-msg');
+      const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+      msg.classList.remove('hidden');
+
+      if (queue.length === 0) {
+        msg.textContent = 'Não há eventos pendentes na fila offline.';
+        return;
+      }
+
+      const remaining = [];
+      let syncedCount = 0;
+
+      for (const item of queue) {
+        try {
+          const res = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TELEMETRIA}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+          if (res.ok) syncedCount++;
+          else remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+
+      localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(remaining));
+      updateTeacherTelemetryUI();
+      msg.textContent = syncedCount > 0
+        ? `${syncedCount} evento(s) sincronizado(s) com o servidor! Pendentes: ${remaining.length}.`
+        : 'Servidor indisponível no momento. Os dados continuam seguros na fila local.';
+    }
+
+    function exportTelemetryCSV() {
+      const headers = [
+        'Hora', 'ID_Participante', 'Tipo_Evento', 'Modalidade_Jogo', 'Nivel',
+        'Item_ou_Pergunta', 'Acertou', 'Qtd_Erros', 'Tempo_Segundos',
+        'Alto_Contraste', 'Fonte_Ampliada', 'Modo_Dislexia', 'Tempo_Oculto'
+      ];
+      const rows = state.sessionLogs.map(r => [
+        r.hora, r.participante, r.tipo_evento, r.jogo, r.nivel,
+        `"${String(r.item).replace(/"/g, '""')}"`, r.acertou, r.erros, r.tempo_segundos,
+        r.alto_contraste, r.fonte_ampliada, r.modo_dislexia, r.tempo_oculto
+      ].join(';'));
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `telemetria_studygames_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =====================================================================
+    // 5. IDENTIFICAÇÃO ANÔNIMA DO PARTICIPANTE
+    // =====================================================================
+    function openParticipantModal() {
+      const modal = document.getElementById('participant-modal');
+      const input = document.getElementById('participant-code-input');
+      input.value = state.participantId || '';
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function updateParticipantBadge() {
+      document.getElementById('header-participant-code').textContent = state.participantId || '--';
+    }
+
+    document.getElementById('participant-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('participant-code-input').value.trim().toUpperCase();
+      if (!code) return;
+      state.participantId = code;
+      sessionStorage.setItem(STORAGE_KEYS.PARTICIPANT, code);
+      updateParticipantBadge();
+      document.getElementById('participant-modal').classList.add('hidden');
+      announceA11y(`Participante ${code} identificado com sucesso.`);
+    });
+
+    // =====================================================================
+    // 6. BARRA DE ACESSIBILIDADE COGNITIVA
+    // =====================================================================
+    function toggleA11yToolbar() {
+      const bar = document.getElementById('a11y-toolbar');
+      const btn = document.getElementById('btn-toggle-a11y-bar');
+      const isHidden = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function toggleA11yOption(optionKey) {
+      state.a11y[optionKey] = !state.a11y[optionKey];
+      const active = state.a11y[optionKey];
+
+      const map = {
+        highContrast: { cls: 'a11y-high-contrast', target: document.body, btn: 'a11y-btn-contrast', label: 'Alto Contraste' },
+        largeFont: { cls: 'a11y-large-font', target: document.documentElement, btn: 'a11y-btn-font', label: 'Fonte +20%' },
+        dyslexia: { cls: 'a11y-dyslexia', target: document.body, btn: 'a11y-btn-dyslexia', label: 'Modo Dislexia' },
+        hideTimer: { cls: 'a11y-hide-timer', target: document.body, btn: 'a11y-btn-timer', label: 'Ocultar Tempo' },
+        reduceMotion: { cls: 'a11y-reduce-motion', target: document.body, btn: 'a11y-btn-motion', label: 'Reduzir Animações' }
+      };
+
+      const cfg = map[optionKey];
+      cfg.target.classList.toggle(cfg.cls, active);
+
+      const btnEl = document.getElementById(cfg.btn);
+      btnEl.setAttribute('aria-pressed', String(active));
+      if (active) {
+        btnEl.classList.add('bg-[#1d4ed8]', 'text-white', 'border-[#1d4ed8]');
+        btnEl.classList.remove('bg-white', 'border-slate-300');
+      } else {
+        btnEl.classList.remove('bg-[#1d4ed8]', 'text-white', 'border-[#1d4ed8]');
+        btnEl.classList.add('bg-white', 'border-slate-300');
+      }
+
+      announceA11y(`${cfg.label} ${active ? 'ativado' : 'desativado'}.`);
+
+      // Registra imediatamente evento de telemetria de acessibilidade
+      enviarTelemetria({
+        tipo_evento: 'ajuste_acessibilidade',
+        jogo: state.activeGame.modality || 'Portal',
+        nivel: state.activeGame.level || '-',
+        item: `${cfg.label}: ${active ? 'Ativado' : 'Desativado'}`,
+        acertou: '-',
+        erros: 0,
+        tempo_segundos: 0
+      });
+    }
+
+    function announceA11y(text) {
+      const el = document.getElementById('a11y-announcer');
+      el.textContent = '';
+      setTimeout(() => { el.textContent = text; }, 30);
+    }
+
+    // =====================================================================
+    // 7. NAVEGAÇÃO ALUNO (CAMADAS 1, 2 E 3)
+    // =====================================================================
+    function renderModalitiesGrid() {
+      const grid = document.getElementById('modalities-grid');
+      grid.innerHTML = MODALITIES.map(mod => {
+        const count = activitiesBank[mod.key].length;
+        return `
+          <article class="sg-card p-6 hover:border-[#1d4ed8] transition flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl sg-icon-box flex items-center justify-center" aria-hidden="true">
+                  <i data-lucide="${mod.icon}" class="w-6 h-6"></i>
+                </div>
+                <span class="text-sm font-bold sg-muted">${mod.num}</span>
+              </div>
+              <h4 class="text-xl font-extrabold mb-1">${mod.title}</h4>
+              <p class="text-sm font-semibold text-[#1d4ed8] mb-2.5">${mod.subtitle}</p>
+              <p class="text-sm sg-muted mb-4">${mod.description}</p>
+              <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                ${count} ${count === 1 ? 'atividade disponível' : 'atividades disponíveis'}
+              </span>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end">
+              <button
+                type="button"
+                onclick="openModalityExplorer('${mod.key}')"
+                class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-semibold cursor-pointer">
+                <span>▶ Explorar</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openModalityExplorer(modKey) {
+      state.selectedModality = modKey;
+      state.selectedLevel = 'Básico';
+      const meta = MODALITIES.find(m => m.key === modKey);
+
+      document.getElementById('student-layer-1').classList.add('hidden');
+      document.getElementById('student-layer-3').classList.add('hidden');
+      document.getElementById('student-layer-2').classList.remove('hidden');
+
+      document.getElementById('explorer-badge').textContent = `Modalidade ${meta.num}`;
+      document.getElementById('explorer-heading').textContent = meta.title;
+      document.getElementById('explorer-subtitle').textContent = meta.subtitle;
+      document.getElementById('explorer-icon').innerHTML = `<i data-lucide="${meta.icon}" class="w-6 h-6"></i>`;
+      document.getElementById('student-search-input').value = '';
+
+      selectStudentLevel('Básico');
+      lucide.createIcons();
+    }
+
+    function backToModalities() {
+      document.getElementById('student-layer-2').classList.add('hidden');
+      document.getElementById('student-layer-3').classList.add('hidden');
+      document.getElementById('student-layer-1').classList.remove('hidden');
+      renderModalitiesGrid();
+    }
+
+    function selectStudentLevel(level) {
+      state.selectedLevel = level;
+      ['Básico', 'Intermediário', 'Avançado'].forEach(lvl => {
+        const tab = document.getElementById(`lvl-tab-${lvl}`);
+        const active = lvl === level;
+        tab.setAttribute('aria-selected', String(active));
+        tab.className = active
+          ? 'px-4 py-2 rounded-lg text-sm font-bold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer'
+          : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+      renderLevelActivities();
+    }
+
+    function renderLevelActivities() {
+      const container = document.getElementById('level-activities-grid');
+      const q = document.getElementById('student-search-input').value.trim().toLowerCase();
+      const list = activitiesBank[state.selectedModality].filter(act => {
+        const matchLvl = act.level === state.selectedLevel;
+        const matchQ = !q || act.title.toLowerCase().includes(q) || JSON.stringify(act).toLowerCase().includes(q);
+        return matchLvl && matchQ;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 p-8 rounded-2xl border border-dashed border-slate-300 text-center sg-muted text-sm">
+            Nenhuma atividade encontrada no nível <strong>${state.selectedLevel}</strong>${q ? ` para "${q}"` : ''}.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(act => {
+        const done = state.completedActivities.has(act.id);
+        return `
+          <article class="p-5 rounded-2xl border border-slate-200 bg-white hover:border-[#1d4ed8] transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1d4ed8] border border-blue-200">${act.level}</span>
+                ${done ? '<span class="text-xs font-bold text-emerald-700">✓ Concluída</span>' : ''}
+              </div>
+              <h4 class="text-base font-bold">${act.title}</h4>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                onclick="startGame('${state.selectedModality}', '${act.id}')"
+                class="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-semibold cursor-pointer">
+                <span>▶ Jogar</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // 8. MOTOR DOS 4 JOGOS INTERATIVOS + CRONÔMETRO SILENCIOSO
+    // =====================================================================
+    function startGame(modKey, actId) {
+      const meta = MODALITIES.find(m => m.key === modKey);
+      const act = activitiesBank[modKey].find(a => a.id === actId);
+      if (!act) return;
+
+      stopGameTimer();
+      state.activeGame = {
+        modality: meta.title,
+        modalityKey: modKey,
+        level: act.level,
+        activity: act,
+        startTimeMs: Date.now(),
+        itemStartTimeMs: Date.now(),
+        timerInterval: null,
+        errorsTotal: 0,
+        correctTotal: 0
+      };
+
+      document.getElementById('student-layer-2').classList.add('hidden');
+      document.getElementById('student-layer-3').classList.remove('hidden');
+
+      document.getElementById('active-game-modality').textContent = meta.title;
+      document.getElementById('active-game-level').textContent = act.level;
+      document.getElementById('active-game-title').textContent = act.title;
+
+      startGameTimer();
+
+      const body = document.getElementById('active-game-body');
+      if (modKey === 'memory') runMemoryGame(body, act);
+      else if (modKey === 'crossword') runCrosswordGame(body, act);
+      else if (modKey === 'flashcards') runFlashcardsGame(body, act);
+      else if (modKey === 'quiz') runQuizGame(body, act);
+
+      lucide.createIcons();
+    }
+
+    function startGameTimer() {
+      const display = document.getElementById('game-timer-display');
+      display.textContent = '00:00';
+      state.activeGame.timerInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - state.activeGame.startTimeMs) / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        display.textContent = `${mm}:${ss}`;
+      }, 500);
+    }
+
+    function stopGameTimer() {
+      if (state.activeGame.timerInterval) {
+        clearInterval(state.activeGame.timerInterval);
+        state.activeGame.timerInterval = null;
+      }
+    }
+
+    function exitActiveGame() {
+      stopGameTimer();
+      document.getElementById('student-layer-3').classList.add('hidden');
+      document.getElementById('student-layer-2').classList.remove('hidden');
+      renderLevelActivities();
+    }
+
+    function finishGameSummary(container, totalItems) {
+      stopGameTimer();
+      const totalSeconds = (Date.now() - state.activeGame.startTimeMs) / 1000;
+      const g = state.activeGame;
+
+      if (!state.completedActivities.has(g.activity.id)) {
+        state.completedActivities.add(g.activity.id);
+        state.xp += 100;
+        document.getElementById('student-xp-value').textContent = state.xp;
+        document.getElementById('student-completed-value').textContent = state.completedActivities.size;
+      }
+
+      enviarTelemetria({
+        tipo_evento: 'conclusao_jogo',
+        jogo: g.modality,
+        nivel: g.level,
+        item: g.activity.title,
+        acertou: `${g.correctTotal}/${totalItems}`,
+        erros: g.errorsTotal,
+        tempo_segundos: totalSeconds
+      });
+
+      const accuracy = totalItems > 0 ? Math.round((g.correctTotal / (g.correctTotal + g.errorsTotal || 1)) * 100) : 100;
+
+      container.innerHTML = `
+        <div class="p-6 sm:p-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 text-center space-y-5">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-600 text-white flex items-center justify-center">
+            <i data-lucide="trophy" class="w-7 h-7"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950">Atividade Concluída!</h3>
+            <p class="text-sm text-emerald-900">Seus dados de desempenho foram registrados com sucesso (+100 XP).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto">
+            <div class="p-3 rounded-xl bg-white border border-emerald-200">
+              <span class="block text-xs sg-muted">Acertos</span>
+              <strong class="text-lg">${g.correctTotal}/${totalItems}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-emerald-200">
+              <span class="block text-xs sg-muted">Precisão</span>
+              <strong class="text-lg">${accuracy}%</strong>
+            </div>
+            <div class="sg-visual-timer p-3 rounded-xl bg-white border border-emerald-200">
+              <span class="block text-xs sg-muted">Tempo Total</span>
+              <strong class="text-lg">${Math.round(totalSeconds)}s</strong>
+            </div>
+          </div>
+          <div>
+            <button type="button" onclick="exitActiveGame()" class="btn-primary px-6 py-3 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-bold cursor-pointer">
+              Voltar aos níveis
+            </button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- 8.1 JOGO DA MEMÓRIA ---
+    function runMemoryGame(container, act) {
+      let cards = [];
+      act.pairs.forEach(p => {
+        cards.push({ pairId: p.id, text: p.term, type: 'Conceito', feedback: p.feedback });
+        cards.push({ pairId: p.id, text: p.match, type: 'Associação', feedback: p.feedback });
+      });
+      cards = cards.sort(() => Math.random() - 0.5);
+
+      let flipped = [];
+      let matched = new Set();
+      let pairErrors = 0;
+
+      container.innerHTML = `
+        <p class="text-sm sg-muted">Selecione duas cartas que se correspondem. Você pode tentar quantas vezes precisar.</p>
+        <div id="mem-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+        <div id="mem-feedback" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-medium" aria-live="polite"></div>
+      `;
+
+      const grid = document.getElementById('mem-grid');
+      const fb = document.getElementById('mem-feedback');
+
+      function draw() {
+        grid.innerHTML = '';
+        cards.forEach((c, idx) => {
+          const isMatched = matched.has(c.pairId);
+          const isFlipped = flipped.includes(idx) || isMatched;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isMatched || flipped.length === 2;
+          btn.setAttribute('aria-label', isFlipped ? `${c.type}: ${c.text}` : `Carta ${idx + 1} oculta`);
+          btn.className = `memory-card min-h-28 p-4 rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-1 font-bold cursor-pointer ${
+            isMatched
+              ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+              : isFlipped
+                ? 'bg-white border-[#1d4ed8] text-slate-900'
+                : 'bg-[#1d4ed8] border-[#1e40af] text-white hover:bg-[#1e40af]'
+          }`;
+
+          btn.innerHTML = isFlipped
+            ? `<span class="text-[11px] uppercase opacity-75">${c.type}</span><span class="text-sm">${c.text}</span>`
+            : `<span class="text-xs opacity-90">Carta ${idx + 1}</span>`;
+
+          btn.onclick = () => {
+            if (flipped.includes(idx)) return;
+            flipped.push(idx);
+            draw();
+
+            if (flipped.length === 2) {
+              const [i1, i2] = flipped;
+              if (cards[i1].pairId === cards[i2].pairId) {
+                const elapsed = (Date.now() - state.activeGame.itemStartTimeMs) / 1000;
+                state.activeGame.itemStartTimeMs = Date.now();
+                state.activeGame.correctTotal++;
+                matched.add(cards[i1].pairId);
+
+                enviarTelemetria({
+                  tipo_evento: 'resposta_item',
+                  jogo: state.activeGame.modality,
+                  nivel: state.activeGame.level,
+                  item: cards[i1].text,
+                  acertou: 'Sim',
+                  erros: pairErrors,
+                  tempo_segundos: elapsed
+                });
+                pairErrors = 0;
+
+                fb.textContent = `✓ ${cards[i1].feedback}`;
+                fb.classList.remove('hidden');
+                flipped = [];
+                draw();
+
+                if (matched.size === act.pairs.length) {
+                  setTimeout(() => finishGameSummary(container, act.pairs.length), 700);
+                }
+              } else {
+                pairErrors++;
+                state.activeGame.errorsTotal++;
+                setTimeout(() => {
+                  flipped = [];
+                  draw();
+                }, 850);
+              }
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+      draw();
+    }
+
+    // --- 8.2 PALAVRAS CRUZADAS / TERMOS ---
+    function runCrosswordGame(container, act) {
+      let currentIdx = 0;
+      let itemErrors = 0;
+
+      function drawClue() {
+        const clue = act.clues[currentIdx];
+        state.activeGame.itemStartTimeMs = Date.now();
+        itemErrors = 0;
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold sg-muted">
+              <span>Termo ${currentIdx + 1} de ${act.clues.length}</span>
+              <span>${clue.answer.length} letras</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="text-base font-bold">${clue.clue}</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <input type="text" id="cw-answer-input" placeholder="Digite o termo..." aria-label="Digite o termo correspondente" class="flex-1 min-w-52 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold uppercase tracking-widest" />
+              <button type="button" id="cw-verify-btn" class="btn-primary px-6 py-3 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-sm font-bold cursor-pointer">
+                Verificar
+              </button>
+            </div>
+            <div id="cw-fb" class="hidden p-4 rounded-xl text-sm font-medium" aria-live="polite"></div>
+          </div>
+        `;
+
+        const input = document.getElementById('cw-answer-input');
+        input.focus();
+
+        const check = () => {
+          const val = input.value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const expected = clue.answer.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const fb = document.getElementById('cw-fb');
+          fb.classList.remove('hidden');
+
+          if (val === expected) {
+            const elapsed = (Date.now() - state.activeGame.itemStartTimeMs) / 1000;
+            state.activeGame.correctTotal++;
+            enviarTelemetria({
+              tipo_evento: 'resposta_item',
+              jogo: state.activeGame.modality,
+              nivel: state.activeGame.level,
+              item: clue.answer,
+              acertou: 'Sim',
+              erros: itemErrors,
+              tempo_segundos: elapsed
+            });
+
+            fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-medium flex flex-wrap items-center justify-between gap-3';
+            fb.innerHTML = `
+              <span>✓ ${clue.feedback}</span>
+              <button type="button" id="cw-next-btn" class="btn-primary px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+                ${currentIdx < act.clues.length - 1 ? 'Próximo Termo →' : 'Finalizar'}
+              </button>
+            `;
+            document.getElementById('cw-next-btn').onclick = () => {
+              currentIdx++;
+              if (currentIdx < act.clues.length) drawClue();
+              else finishGameSummary(container, act.clues.length);
+            };
+          } else {
+            itemErrors++;
+            state.activeGame.errorsTotal++;
+            fb.className = 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-medium';
+            fb.textContent = `Dica: começa com "${expected.slice(0, 2)}" e tem ${expected.length} letras. Tente novamente sem penalidade.`;
+          }
+        };
+
+        document.getElementById('cw-verify-btn').onclick = check;
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      }
+      drawClue();
+    }
+
+    // --- 8.3 FLASHCARDS ---
+    function runFlashcardsGame(container, act) {
+      let currentIdx = 0;
+      let flipped = false;
+
+      function drawCard() {
+        const card = act.cards[currentIdx];
+        if (!flipped) state.activeGame.itemStartTimeMs = Date.now();
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between text-xs font-bold sg-muted">
+              <span>Cartão ${currentIdx + 1} de ${act.cards.length}</span>
+              <span>Clique no cartão para virar</span>
+            </div>
+
+            <button
+              type="button"
+              id="fc-surface"
+              class="w-full min-h-48 p-6 sm:p-8 rounded-2xl border-2 border-[#1d4ed8] bg-white text-center flex flex-col items-center justify-center gap-3 cursor-pointer">
+              <span class="text-xs font-bold uppercase px-3 py-1 rounded-full ${flipped ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+                ${flipped ? 'Verso · Mecanismo / Explicação' : 'Frente · Conceito'}
+              </span>
+              <p class="text-lg font-bold leading-relaxed">${flipped ? card.back : card.front}</p>
+            </button>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" id="fc-flip-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold cursor-pointer">
+                Virar Cartão
+              </button>
+
+              ${flipped ? `
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="fc-review-btn" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm font-bold cursor-pointer">
+                    Preciso Revisar / Errei
+                  </button>
+                  <button type="button" id="fc-know-btn" class="btn-primary px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">
+                    Dominei / Acertei
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        const doFlip = () => { flipped = !flipped; drawCard(); };
+        document.getElementById('fc-surface').onclick = doFlip;
+        document.getElementById('fc-flip-btn').onclick = doFlip;
+
+        if (flipped) {
+          const record = (knew) => {
+            const elapsed = (Date.now() - state.activeGame.itemStartTimeMs) / 1000;
+            if (knew) state.activeGame.correctTotal++;
+            else state.activeGame.errorsTotal++;
+
+            enviarTelemetria({
+              tipo_evento: 'resposta_item',
+              jogo: state.activeGame.modality,
+              nivel: state.activeGame.level,
+              item: card.front,
+              acertou: knew ? 'Sim' : 'Não',
+              erros: knew ? 0 : 1,
+              tempo_segundos: elapsed
+            });
+
+            currentIdx++;
+            flipped = false;
+            if (currentIdx < act.cards.length) drawCard();
+            else finishGameSummary(container, act.cards.length);
+          };
+          document.getElementById('fc-know-btn').onclick = () => record(true);
+          document.getElementById('fc-review-btn').onclick = () => record(false);
+        }
+      }
+      drawCard();
+    }
+
+    // --- 8.4 QUIZZES ---
+    function runQuizGame(container, act) {
+      let currentIdx = 0;
+      let itemErrors = 0;
+
+      function drawQuestion() {
+        const q = act.questions[currentIdx];
+        state.activeGame.itemStartTimeMs = Date.now();
+        itemErrors = 0;
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <span class="text-xs font-bold sg-muted">Questão ${currentIdx + 1} de ${act.questions.length}</span>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="text-base font-bold leading-relaxed">${q.prompt}</p>
+            </div>
+            <div class="space-y-2.5" id="qz-opts">
+              ${q.options.map((opt, idx) => `
+                <button
+                  type="button"
+                  data-idx="${idx}"
+                  class="qz-opt-btn w-full text-left p-4 rounded-xl border border-slate-300 bg-white hover:border-[#1d4ed8] text-sm font-medium flex items-start gap-3 cursor-pointer">
+                  <span class="w-6 h-6 rounded-full bg-blue-50 text-[#1d4ed8] font-bold text-xs flex items-center justify-center shrink-0">
+                    ${String.fromCharCode(65 + idx)}
+                  </span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="qz-fb" class="hidden p-4 rounded-xl text-sm font-medium" aria-live="polite"></div>
+          </div>
+        `;
+
+        document.querySelectorAll('.qz-opt-btn').forEach(btn => {
+          btn.onclick = () => {
+            const chosen = Number(btn.getAttribute('data-idx'));
+            const fb = document.getElementById('qz-fb');
+            fb.classList.remove('hidden');
+
+            if (chosen === q.correctIndex) {
+              const elapsed = (Date.now() - state.activeGame.itemStartTimeMs) / 1000;
+              state.activeGame.correctTotal++;
+              enviarTelemetria({
+                tipo_evento: 'resposta_item',
+                jogo: state.activeGame.modality,
+                nivel: state.activeGame.level,
+                item: q.prompt.slice(0, 60),
+                acertou: 'Sim',
+                erros: itemErrors,
+                tempo_segundos: elapsed
+              });
+
+              fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-medium flex flex-wrap items-center justify-between gap-3';
+              fb.innerHTML = `
+                <span>✓ ${q.feedback}</span>
+                <button type="button" id="qz-next-btn" class="btn-primary px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+                  ${currentIdx < act.questions.length - 1 ? 'Próxima Questão →' : 'Finalizar'}
+                </button>
+              `;
+              document.getElementById('qz-next-btn').onclick = () => {
+                currentIdx++;
+                if (currentIdx < act.questions.length) drawQuestion();
+                else finishGameSummary(container, act.questions.length);
+              };
+            } else {
+              itemErrors++;
+              state.activeGame.errorsTotal++;
+              fb.className = 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-medium';
+              fb.textContent = 'Analise o enunciado novamente e tente outra alternativa — sem penalidades.';
+            }
+          };
+        });
+      }
+      drawQuestion();
+    }
+
+    // =====================================================================
+    // 9. VISÃO DO PROFESSOR (CURADORIA + TABELA DE TELEMETRIA)
+    // =====================================================================
+    function switchRole(role) {
+      state.role = role;
+      const vAluno = document.getElementById('view-aluno');
+      const vProf = document.getElementById('view-professor');
+      const bAluno = document.getElementById('tab-role-aluno');
+      const bProf = document.getElementById('tab-role-professor');
+
+      if (role === 'professor') {
+        vAluno.classList.add('hidden');
+        vProf.classList.remove('hidden');
+        bProf.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer';
+        bAluno.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        bProf.setAttribute('aria-pressed', 'true');
+        bAluno.setAttribute('aria-pressed', 'false');
+        renderTeacherModalityCards();
+        selectTeacherLevel(state.teacherLevel);
+        updateTeacherTelemetryUI();
+      } else {
+        vProf.classList.add('hidden');
+        vAluno.classList.remove('hidden');
+        bAluno.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer';
+        bProf.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        bAluno.setAttribute('aria-pressed', 'true');
+        bProf.setAttribute('aria-pressed', 'false');
+        renderModalitiesGrid();
+      }
+    }
+
+    function switchTeacherTab(tab) {
+      state.teacherTab = tab;
+      document.getElementById('teacher-tab-banco').classList.toggle('hidden', tab !== 'banco');
+      document.getElementById('teacher-tab-telemetria').classList.toggle('hidden', tab !== 'telemetria');
+
+      const bBanco = document.getElementById('prof-subtab-banco');
+      const bTel = document.getElementById('prof-subtab-telemetria');
+      bBanco.className = tab === 'banco'
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      bTel.className = tab === 'telemetria'
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-[#1d4ed8] shadow-2xs transition cursor-pointer'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+      if (tab === 'telemetria') updateTeacherTelemetryUI();
+    }
+
+    function renderTeacherModalityCards() {
+      const box = document.getElementById('teacher-modality-cards');
+      box.innerHTML = MODALITIES.map(m => {
+        const active = state.teacherModality === m.key;
+        return `
+          <button type="button" onclick="selectTeacherModality('${m.key}')" class="p-3.5 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${
+            active ? 'border-[#1d4ed8] bg-blue-50/70' : 'border-slate-200 bg-white hover:border-blue-400'
+          }">
+            <div class="w-9 h-9 rounded-lg sg-icon-box flex items-center justify-center shrink-0">
+              <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="block text-xs font-bold truncate">${m.title}</span>
+              <span class="block text-[11px] sg-muted">${activitiesBank[m.key].length} atividade(s)</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectTeacherModality(key) {
+      state.teacherModality = key;
+      renderTeacherModalityCards();
+      renderTeacherBankList();
+    }
+
+    function selectTeacherLevel(lvl) {
+      state.teacherLevel = lvl;
+      ['Básico', 'Intermediário', 'Avançado'].forEach(l => {
+        const btn = document.getElementById(`t-lvl-${l}`);
+        btn.className = l === lvl
+          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#1d4ed8] text-white cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+      renderTeacherBankList();
+    }
+
+    function renderTeacherBankList() {
+      const listEl = document.getElementById('teacher-bank-list');
+      const q = (document.getElementById('teacher-search-input').value || '').trim().toLowerCase();
+      const items = activitiesBank[state.teacherModality].filter(a =>
+        a.level === state.teacherLevel && (!q || a.title.toLowerCase().includes(q))
+      );
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="md:col-span-2 p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs sg-muted">Nenhuma atividade cadastrada neste nível.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(a => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-[#1d4ed8]">${a.level}</span>
+            <h4 class="text-sm font-bold">${a.title}</h4>
+          </div>
+          <button type="button" onclick="deleteActivity('${state.teacherModality}', '${a.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+            Remover
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteActivity(modKey, id) {
+      activitiesBank[modKey] = activitiesBank[modKey].filter(a => a.id !== id);
+      renderTeacherModalityCards();
+      renderTeacherBankList();
+    }
+
+    document.getElementById('teacher-add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mod = document.getElementById('add-modality').value;
+      const level = document.getElementById('add-level').value;
+      const title = document.getElementById('add-title').value.trim();
+      const prompt = document.getElementById('add-prompt').value.trim();
+      const answer = document.getElementById('add-answer').value.trim();
+      const feedback = document.getElementById('add-feedback').value.trim();
+      const newId = `${mod}_custom_${Date.now()}`;
+
+      let newAct = { id: newId, level, title };
+      if (mod === 'memory') {
+        newAct.pairs = [{ id: 'p_' + Date.now(), term: prompt.toUpperCase(), match: answer.toUpperCase(), feedback }];
+      } else if (mod === 'crossword') {
+        newAct.clues = [{ id: 'c_' + Date.now(), answer: answer.toUpperCase().replace(/\s+/g, ''), clue: prompt, feedback }];
+      } else if (mod === 'flashcards') {
+        newAct.cards = [{ id: 'f_' + Date.now(), front: prompt, back: answer }];
+      } else if (mod === 'quiz') {
+        newAct.questions = [{
+          id: 'q_' + Date.now(),
+          prompt,
+          options: [answer, 'Nenhuma das alternativas anteriores.', 'Manter conduta sem monitoramento.'],
+          correctIndex: 0,
+          feedback
+        }];
+      }
+
+      activitiesBank[mod].push(newAct);
+
+      // Envia também ao backend Flask se estiver online
+      try {
+        await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.ATIVIDADES}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ modalidade: mod, ...newAct })
+        });
+      } catch (err) {}
+
+      const msg = document.getElementById('teacher-form-msg');
+      msg.textContent = '✓ Atividade adicionada e disponibilizada para os alunos!';
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 3500);
+
+      state.teacherModality = mod;
+      renderTeacherModalityCards();
+      selectTeacherLevel(level);
+      e.target.reset();
+    });
+
+    function updateTeacherTelemetryUI() {
+      const queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+      document.getElementById('prof-telemetry-count').textContent = state.sessionLogs.length;
+      document.getElementById('offline-queue-count').textContent = queue.length;
+
+      const tbody = document.getElementById('telemetry-table-body');
+      if (state.sessionLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center sg-muted">Nenhum evento registrado nesta sessão ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.sessionLogs.slice(0, 100).map(log => {
+        const flags = [];
+        if (log.alto_contraste === 'Ativo') flags.push('Contraste');
+        if (log.fonte_ampliada === 'Ativo') flags.push('Fonte+20%');
+        if (log.modo_dislexia === 'Ativo') flags.push('Dislexia');
+        if (log.tempo_oculto === 'Ativo') flags.push('SemTempo');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 whitespace-nowrap">${log.hora}</td>
+            <td class="p-3 font-bold">${log.participante}</td>
+            <td class="p-3">${log.tipo_evento}</td>
+            <td class="p-3">${log.jogo} <span class="sg-muted">(${log.nivel})</span></td>
+            <td class="p-3 max-w-xs truncate" title="${log.item}">${log.item}</td>
+            <td class="p-3 font-semibold">${log.acertou}</td>
+            <td class="p-3">${log.erros}</td>
+            <td class="p-3 font-mono">${log.tempo_segundos}s</td>
+            <td class="p-3">${flags.length ? flags.join(', ') : 'Padrão'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // 10. INICIALIZAÇÃO DA APLICAÇÃO
+    // =====================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModalitiesGrid();
+      updateParticipantBadge();
+      updateTeacherTelemetryUI();
+      checkServerStatus();
+      lucide.createIcons();
+
+      // Solicita código anônimo na primeira visita
+      if (!state.participantId) {
+        openParticipantModal();
+      }
+    });
+  </script>
+</body>
+</html>
